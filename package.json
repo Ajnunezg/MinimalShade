@@ -1,0 +1,37 @@
+{
+  "name": "minimalshade",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "MinimalShade: AI-assisted minimal, elegant WebGL/WebGPU-ready shaders, wallpapers, and object kernels.",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 5177",
+    "atelier": "node scripts/dev-server.mjs",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 4177",
+    "test": "vitest run",
+    "test:browser": "node tests/browser-smoke.mjs",
+    "test:all": "npm run build && npm run test && npm run test:browser",
+    "minimalshade": "node scripts/dev-server.mjs",
+    "shade": "node scripts/dev-server.mjs"
+  },
+  "keywords": [
+    "shader",
+    "webgl",
+    "webgpu",
+    "grok",
+    "xai",
+    "generative-art",
+    "wallpaper"
+  ],
+  "dependencies": {
+    "@vitejs/plugin-basic-ssl": "latest"
+  },
+  "devDependencies": {
+    "@types/node": "latest",
+    "playwright-core": "latest",
+    "typescript": "latest",
+    "vite": "latest",
+    "vitest": "latest"
+  }
+}
