@@ -19,6 +19,34 @@ function sendJson(res, status, payload) {
   res.end(JSON.stringify(payload));
 }
 
+function firstString(...values) {
+  for (const value of values) if (typeof value === 'string' && value.length > 0) return value;
+  return null;
+}
+
+function extractFalImageUrl(payload) {
+  return firstString(
+    payload?.image?.url,
+    payload?.image?.image?.url,
+    payload?.image_url,
+    payload?.url,
+    payload?.data?.image?.url,
+    payload?.data?.image?.image?.url
+  );
+}
+
+function extractFalMaskUrl(payload) {
+  return firstString(payload?.mask_image?.url, payload?.image?.mask_image?.url, payload?.mask?.url, payload?.data?.mask_image?.url);
+}
+
+async function imageUrlToDataUrl(url) {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`FAL image fetch failed: ${response.status} ${response.statusText}`);
+  const contentType = response.headers.get('content-type') || 'image/png';
+  const buffer = Buffer.from(await response.arrayBuffer());
+  return `data:${contentType};base64,${buffer.toString('base64')}`;
+}
+
 const server = await createServer({
   configFile: 'vite.config.ts',
   server: {
@@ -58,10 +86,40 @@ const server = await createServer({
           return sendJson(res, 500, { ok: false, error: error instanceof Error ? error.message : String(error) });
         }
       });
+
+      vite.middlewares.use('/api/fal-cutout', async (req, res) => {
+        if (req.method !== 'POST') return sendJson(res, 405, { ok: false, error: 'POST only' });
+        try {
+          const { imageDataUrl, model = process.env.FAL_CUTOUT_MODEL || 'fal-ai/birefnet/v2' } = await readBody(req);
+          if (!imageDataUrl || typeof imageDataUrl !== 'string' || !imageDataUrl.startsWith('data:image/')) {
+            return sendJson(res, 400, { ok: false, error: 'imageDataUrl data:image/* is required' });
+          }
+          const key = process.env.FAL_KEY || process.env.FAL_API_KEY;
+          if (!key) return sendJson(res, 501, { ok: false, error: 'Set FAL_KEY or FAL_API_KEY to enable cloud precision cutouts.' });
+          const endpoint = String(model).replace(/^\/+/, '');
+          const falResponse = await fetch(`https://fal.run/${endpoint}`, {
+            method: 'POST',
+            headers: {
+              authorization: `Key ${key}`,
+              'content-type': 'application/json'
+            },
+            body: JSON.stringify({ image_url: imageDataUrl })
+          });
+          const raw = await falResponse.json().catch(() => ({}));
+          if (!falResponse.ok) return sendJson(res, falResponse.status, { ok: false, error: raw?.detail || raw?.error || falResponse.statusText, raw });
+          const imageUrl = extractFalImageUrl(raw);
+          const maskUrl = extractFalMaskUrl(raw);
+          if (!imageUrl) return sendJson(res, 502, { ok: false, error: 'FAL returned no output image URL.', raw });
+          const imageData = await imageUrlToDataUrl(imageUrl);
+          return sendJson(res, 200, { ok: true, model: endpoint, imageUrl, maskUrl, imageDataUrl: imageData, raw });
+        } catch (error) {
+          return sendJson(res, 500, { ok: false, error: error instanceof Error ? error.message : String(error) });
+        }
+      });
     }
   }]
 });
 
 await server.listen();
 server.printUrls();
-console.log('MinimalShade API ready: /api/grok-imagine and /api/llm-shader');
+console.log('MinimalShade API ready: /api/grok-imagine, /api/llm-shader, /api/fal-cutout');

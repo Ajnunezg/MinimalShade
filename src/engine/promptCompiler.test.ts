@@ -26,6 +26,18 @@ describe('prompt compiler', () => {
     expect(result.rationale.join(' ')).toMatch(/object|product|raymarched/i);
   });
 
+  it('routes new utility instrument prompts to the overhauled effects', () => {
+    expect(compileBrief('liquid metal chrome brand mark for launch').preset.name).toContain('Liquid Metal');
+    expect(compileBrief('thermal heatmap glow with inner outer heat waves').preset.name).toContain('Heatmap');
+    expect(compileBrief('inferno cartography contour map scan').preset.name).toContain('Inferno Contours');
+    expect(compileBrief('gemsmoke faceted vapor object material').preset.name).toContain('Gem Smoke');
+    expect(compileBrief('crystal vapor relight for product object').preset.name).toContain('Crystal Vapor');
+    expect(compileBrief('prism refraction spectral glass for photo').preset.name).toContain('Spectral Glass');
+    expect(compileBrief('pulsing border that wraps text and logos').preset.name).toContain('Pulse Border');
+    expect(compileBrief('thin film soap bubble interference').preset.name).toContain('Thin Film');
+    expect(compileBrief('pool caustic lattice water light seams').preset.name).toContain('Caustic');
+  });
+
   it('all hand-authored presets satisfy the shader contract', () => {
     expect(PRESETS.length).toBeGreaterThanOrEqual(6);
     for (const preset of PRESETS) expectShaderContract(preset.fragmentShader);

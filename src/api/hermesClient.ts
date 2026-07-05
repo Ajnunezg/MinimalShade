@@ -1,4 +1,4 @@
-import type { HermesImageResult, HermesShaderResult } from '../types';
+import type { FalCutoutResult, HermesImageResult, HermesShaderResult } from '../types';
 
 async function postJson<T>(url: string, body: unknown): Promise<T> {
   const response = await fetch(url, {
@@ -17,4 +17,8 @@ export async function requestGrokImagine(prompt: string, aspect: 'landscape' | '
 
 export async function requestHermesShader(prompt: string): Promise<HermesShaderResult> {
   return postJson<HermesShaderResult>('/api/llm-shader', { prompt });
+}
+
+export async function requestFalCutout(imageDataUrl: string, model = 'fal-ai/birefnet/v2'): Promise<FalCutoutResult> {
+  return postJson<FalCutoutResult>('/api/fal-cutout', { imageDataUrl, model });
 }

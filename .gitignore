@@ -1,6 +1,7 @@
 node_modules/
 dist/
 artifacts/
+.hermes/
 .DS_Store
 .env
 .env.*

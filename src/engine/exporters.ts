@@ -35,7 +35,8 @@ gl.attachShader(program, compile(gl.VERTEX_SHADER, vertexShader));
 gl.attachShader(program, compile(gl.FRAGMENT_SHADER, fragmentShader));
 gl.linkProgram(program); if(!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program) || 'link failed');
 gl.useProgram(program);
-const uniforms = { resolution: gl.getUniformLocation(program, 'u_resolution'), mouse: gl.getUniformLocation(program, 'u_mouse'), time: gl.getUniformLocation(program, 'u_time'), seed: gl.getUniformLocation(program, 'u_seed'), p0: gl.getUniformLocation(program, 'u_palette0'), p1: gl.getUniformLocation(program, 'u_palette1'), p2: gl.getUniformLocation(program, 'u_palette2'), p3: gl.getUniformLocation(program, 'u_palette3') };
+const uniforms = { resolution: gl.getUniformLocation(program, 'u_resolution'), mouse: gl.getUniformLocation(program, 'u_mouse'), time: gl.getUniformLocation(program, 'u_time'), seed: gl.getUniformLocation(program, 'u_seed'), p0: gl.getUniformLocation(program, 'u_palette0'), p1: gl.getUniformLocation(program, 'u_palette1'), p2: gl.getUniformLocation(program, 'u_palette2'), p3: gl.getUniformLocation(program, 'u_palette3'), asset: gl.getUniformLocation(program, 'u_asset'), hasAsset: gl.getUniformLocation(program, 'u_hasAsset'), assetResolution: gl.getUniformLocation(program, 'u_assetResolution') };
+const texture = gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, texture); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0,0,0,255])); gl.uniform1i(uniforms.asset, 0); gl.uniform1f(uniforms.hasAsset, 0); gl.uniform2f(uniforms.assetResolution, 1, 1);
 let mouse = [0.5,0.5]; addEventListener('pointermove', e => { mouse = [e.clientX / innerWidth, 1 - e.clientY / innerHeight]; });
 function resize(){ const dpr=Math.min(devicePixelRatio||1,2); canvas.width=Math.floor(innerWidth*dpr); canvas.height=Math.floor(innerHeight*dpr); gl.viewport(0,0,canvas.width,canvas.height); }
 addEventListener('resize', resize); resize();
@@ -48,7 +49,8 @@ frame();
 }
 
 export function makeReactThreeFiberSnippet(preset: ShaderPreset): string {
-  return `import { shaderMaterial } from '@react-three/drei';
+  return `import { useRef } from 'react';
+import { shaderMaterial } from '@react-three/drei';
 import { extend, useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 
@@ -63,7 +65,10 @@ const MinimalShadeMaterial = shaderMaterial({
   u_palette0: new THREE.Color(${preset.palette[0].join(', ')}),
   u_palette1: new THREE.Color(${preset.palette[1].join(', ')}),
   u_palette2: new THREE.Color(${preset.palette[2].join(', ')}),
-  u_palette3: new THREE.Color(${preset.palette[3].join(', ')})
+  u_palette3: new THREE.Color(${preset.palette[3].join(', ')}),
+  u_asset: new THREE.Texture(),
+  u_hasAsset: 0,
+  u_assetResolution: new THREE.Vector2(1, 1)
 }, vertexShader, fragmentShader);
 extend({ MinimalShadeMaterial });
 
@@ -89,6 +94,7 @@ This export is the GLSL source plus the exact porting contract.
 - float u_time
 - float u_seed = ${preset.seed}
 - float3 u_palette0..3 = ${JSON.stringify(preset.palette)}
+- optional texture2d u_asset + float u_hasAsset + float2 u_assetResolution for upload-aware kernels
 
 ## Porting notes
 1. Replace GLSL vecN/mat2 with Metal floatN/float2x2.

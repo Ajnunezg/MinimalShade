@@ -11,7 +11,8 @@
     "preview": "vite preview --host 127.0.0.1 --port 4177",
     "test": "vitest run",
     "test:browser": "node tests/browser-smoke.mjs",
-    "test:all": "npm run build && npm run test && npm run test:browser",
+    "test:kernels": "node tests/masterclass-compile.mjs",
+    "test:all": "npm run build && npm run test && npm run test:browser && npm run test:kernels",
     "minimalshade": "node scripts/dev-server.mjs",
     "shade": "node scripts/dev-server.mjs"
   },
@@ -25,7 +26,9 @@
     "wallpaper"
   ],
   "dependencies": {
-    "@vitejs/plugin-basic-ssl": "latest"
+    "@mediapipe/tasks-vision": "0.10.35",
+    "@vitejs/plugin-basic-ssl": "latest",
+    "gsap": "3.15.0"
   },
   "devDependencies": {
     "@types/node": "latest",

@@ -1,0 +1,23 @@
+{
+  "name": "natural-phenomena-kernels-webgpu",
+  "version": "4.0.0",
+  "description": "A state-of-the-art WebGPU compute gallery of 22 natural phenomena kernels.",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "start": "python3 -m http.server 4173",
+    "test": "node tools/static-validate.mjs",
+    "test:static": "node tools/static-validate.mjs",
+    "test:browser": "node tools/browser-smoke.mjs --force",
+    "test:browser:optional": "node tools/browser-smoke.mjs --force --optional"
+  },
+  "keywords": [
+    "webgpu",
+    "wgsl",
+    "compute-shaders",
+    "generative-art",
+    "simulation",
+    "natural-phenomena"
+  ],
+  "license": "MIT"
+}

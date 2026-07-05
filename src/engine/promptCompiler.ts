@@ -1,5 +1,8 @@
 import type { CompiledShaderBrief, ShaderPreset, Vec3 } from '../types';
+import { EFFECTS } from './effectLibrary';
 import { PALETTES, PRESETS, withCommon } from './shaderLibrary';
+
+const CANDIDATES: ShaderPreset[] = [...PRESETS, ...EFFECTS.map((effect) => effect.preset)];
 
 const KEYWORDS: Array<{ terms: string[]; preset: string; reason: string }> = [
   { terms: ['pearl', 'mercury', 'luxury', 'editorial', 'silk', 'cream', 'fashion'], preset: 'liquid-mercury-pearl', reason: 'luxury/pearl language maps to molten editorial shimmer.' },
@@ -7,26 +10,40 @@ const KEYWORDS: Array<{ terms: string[]; preset: string; reason: string }> = [
   { terms: ['object', 'sdf', '3d', 'raymarch', 'sculpture', 'product', 'crystal'], preset: 'obsidian-bloom-object', reason: 'object/product language maps to the raymarched ceremonial form.' },
   { terms: ['moss', 'forest', 'green', 'topographic', 'topology', 'calm', 'botanical'], preset: 'moss-gold-topology', reason: 'nature/topology language maps to botanical contour lines.' },
   { terms: ['ember', 'fire', 'molten', 'energy', 'music', 'filigree', 'hot'], preset: 'ember-filigree', reason: 'energy/fire language maps to molten linework.' },
-  { terms: ['chrome', 'glass', 'porcelain', 'minimal', 'clean', 'blue', 'premium'], preset: 'porcelain-chrome-ripple', reason: 'glass/minimal language maps to porcelain chrome ripples.' }
+  { terms: ['chrome', 'glass', 'porcelain', 'minimal', 'clean', 'blue', 'premium'], preset: 'porcelain-chrome-ripple', reason: 'glass/minimal language maps to porcelain chrome ripples.' },
+  { terms: ['caustic', 'water', 'underwater', 'ocean', 'aqua', 'deep', 'abyss', 'marine'], preset: 'abyssal-caustics', reason: 'water/depth language maps to folded-sine caustics and volumetric god-rays.' },
+  { terms: ['iridescence', 'nacre', 'abalone', 'pearl', 'bubble', 'soap', 'oil', 'spectral', 'bismuth', 'opalescent'], preset: 'nacre-iridescence', reason: 'iridescent/thin-film language maps to physically-based spectral interference.' },
+  { terms: ['ink', 'sumi', 'calligraphy', 'marbling', 'brush', 'flow', 'paper', 'wash', 'japan', 'sumi-e'], preset: 'sumi-calligraphy', reason: 'ink/flow language maps to divergence-free curl-noise marbling.' },
+  { terms: ['mandala', 'kaleidoscope', 'gold', 'gilded', 'symmetry', 'damascene', 'sacred', 'filigree', 'geometric'], preset: 'gilded-mandala', reason: 'symmetry/gold language maps to the kaleidoscopic Voronoi inlay.' },
+  { terms: ['plasma', 'voltaic', 'lightning', 'electric', 'arc', 'energy', 'charge', 'neon', 'violet', 'tesla'], preset: 'voltaic-plasma', reason: 'energy/plasma language maps to raymarched dielectric breakdown channels.' },
+  { terms: ['liquid metal', 'liquid-metal', 'chrome', 'mercury', 'silver', 'reflective', 'brand metal'], preset: 'logo-liquid-metal', reason: 'liquid metal/logo language maps to silhouette-preserving chrome material.' },
+  { terms: ['heatmap', 'thermal', 'thermo', 'false color', 'heat wave', 'inner glow', 'outer glow'], preset: 'image-heatmap', reason: 'heatmap/thermal language maps to Paper-style animated heat waves and glow.' },
+  { terms: ['inferno', 'cartography', 'contour scan', 'contour map'], preset: 'image-inferno-contours', reason: 'inferno/cartography language maps to static false-color contours.' },
+  { terms: ['gem smoke', 'gemsmoke', 'gem-smoke', 'smoke', 'smoky', 'colored smoke', 'jewel smoke'], preset: 'asset-gem-smoke', reason: 'gem smoke language maps to Paper-style colored smoke composited inside and around the upload.' },
+  { terms: ['crystal vapor', 'faceted vapor', 'jewel facets', 'crystal object', 'crystal', 'vapor', 'relight', 'product object'], preset: 'object-crystal-vapor-relight', reason: 'crystal/faceted object language maps to the original crystal vapor relight.' },
+  { terms: ['spectral glass', 'prism', 'refraction', 'dispersion', 'chromatic aberration'], preset: 'image-spectral-glass', reason: 'prism/refraction language maps to gradient-normal spectral glass.' },
+  { terms: ['pulse border', 'pulsing border', 'neon border', 'outline', 'wrap', 'stroke', 'glow border', 'paper border'], preset: 'asset-pulse-border', reason: 'border/wrap language maps to the universal silhouette SDF pulse wrapper.' },
+  { terms: ['thin film', 'soap bubble', 'oil film', 'interference'], preset: 'field-thin-film-iridescence', reason: 'thin-film language maps to phenomenon-derived spectral interference.' },
+  { terms: ['caustic lattice', 'pool caustic', 'water caustic', 'refracted seams'], preset: 'field-caustic-lattice', reason: 'caustic language maps to phenomenon-derived water light lattices.' }
 ];
 
 function scorePrompt(prompt: string, presetId: string): number {
   const lower = prompt.toLowerCase();
   const row = KEYWORDS.find((item) => item.preset === presetId);
   const keywordScore = row ? row.terms.reduce((sum, term) => sum + (lower.includes(term) ? 4 : 0), 0) : 0;
-  const preset = PRESETS.find((item) => item.id === presetId)!;
+  const preset = CANDIDATES.find((item) => item.id === presetId)!;
   const tagScore = preset.tags.reduce((sum, tag) => sum + (lower.includes(tag) ? 2 : 0), 0);
   const nameScore = preset.name.toLowerCase().split(/\s+/).reduce((sum, term) => sum + (lower.includes(term) ? 3 : 0), 0);
   return keywordScore + tagScore + nameScore;
 }
 
 function pickPreset(prompt: string): { preset: ShaderPreset; reason: string } {
-  const scored = PRESETS.map((preset) => ({ preset, score: scorePrompt(prompt, preset.id) }))
+  const scored = CANDIDATES.map((preset) => ({ preset, score: scorePrompt(prompt, preset.id) }))
     .sort((a, b) => b.score - a.score);
   const best = scored[0];
   const row = KEYWORDS.find((item) => item.preset === best.preset.id);
   return {
-    preset: best.score <= 0 ? PRESETS[Math.abs(hashString(prompt)) % PRESETS.length] : best.preset,
+    preset: best.score <= 0 ? CANDIDATES[Math.abs(hashString(prompt)) % CANDIDATES.length] : best.preset,
     reason: best.score <= 0 ? 'No exact visual keyword hit; selected a seeded elegant base.' : row?.reason ?? 'Prompt matched preset tags.'
   };
 }

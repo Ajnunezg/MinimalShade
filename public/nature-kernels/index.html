@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="description" content="A WebGPU compute gallery of 22 natural phenomena kernels: fluids, slime mold, reaction-diffusion, erosion, volume advection, boids, chemical waves, ferrofluids, lightning trees, and more." />
+    <title>Natural Phenomena Kernels · WebGPU Compute Edition</title>
+    <link rel="stylesheet" href="./src/styles.css" />
+  </head>
+  <body>
+    <main id="app" aria-label="Natural phenomena WebGPU compute gallery">
+      <canvas id="stage" aria-label="Realtime WebGPU simulation canvas"></canvas>
+
+      <section id="panel" class="panel" aria-label="Kernel controls">
+        <div class="brand">
+          <p class="eyebrow">WebGPU Compute Edition</p>
+          <h1>Natural Phenomena Kernels</h1>
+          <p id="kernelTagline" class="tagline">Loading the instrument…</p>
+        </div>
+
+        <label class="control control-select">
+          <span>Phenomenon</span>
+          <select id="kernelSelect" aria-label="Choose natural phenomenon kernel"></select>
+        </label>
+
+        <div class="cluster two">
+          <label class="control control-select">
+            <span>Quality</span>
+            <select id="quality" aria-label="Simulation quality">
+              <option value="low">Eco</option>
+              <option value="balanced" selected>Balanced</option>
+              <option value="ultra">Ultra</option>
+            </select>
+          </label>
+          <label class="control control-select">
+            <span>Palette</span>
+            <select id="palette" aria-label="Color palette">
+              <option value="aurora" selected>Aurora</option>
+              <option value="ember">Ember</option>
+              <option value="pearl">Pearl</option>
+              <option value="nocturne">Nocturne</option>
+            </select>
+          </label>
+        </div>
+
+        <label class="control">
+          <span>Intensity <output id="intensityOut">1.00</output></span>
+          <input id="intensity" type="range" min="0" max="2" step="0.01" value="1.0" />
+        </label>
+
+        <label class="control">
+          <span>Time Scale <output id="speedOut">1.00</output></span>
+          <input id="speed" type="range" min="0" max="2" step="0.01" value="1.0" />
+        </label>
+
+        <label class="control">
+          <span>Resolution <output id="resolutionOut">0.85</output></span>
+          <input id="resolution" type="range" min="0.35" max="1.5" step="0.01" value="0.85" />
+        </label>
+
+        <div class="cluster buttons" role="group" aria-label="Simulation actions">
+          <button id="pause" type="button" aria-pressed="false">Pause</button>
+          <button id="reset" type="button">Reseed</button>
+          <button id="cinema" type="button" aria-pressed="false">Cinema</button>
+          <button id="export" type="button">PNG</button>
+        </div>
+
+        <details class="diagnostics" open>
+          <summary>System</summary>
+          <dl>
+            <div><dt>Adapter</dt><dd id="adapterName">—</dd></div>
+            <div><dt>Frame</dt><dd id="frameInfo">—</dd></div>
+            <div><dt>GPU work</dt><dd id="workInfo">—</dd></div>
+            <div><dt>Status</dt><dd id="status">Booting…</dd></div>
+          </dl>
+        </details>
+
+        <p class="shortcuts">Keys: <kbd>←</kbd>/<kbd>→</kbd> switch · <kbd>Space</kbd> pause · <kbd>R</kbd> reseed · <kbd>H</kbd> hide UI · drag to disturb.</p>
+      </section>
+
+      <aside id="toast" role="status" aria-live="polite"></aside>
+      <div id="live" class="sr-only" aria-live="polite"></div>
+      <noscript><p class="fallback">This gallery requires JavaScript and WebGPU.</p></noscript>
+    </main>
+
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
